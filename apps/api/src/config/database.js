@@ -1,5 +1,3 @@
-const fs = require('node:fs')
-const path = require('node:path')
 const { Pool } = require('pg')
 
 if (!process.env.DATABASE_URL) {

@@ -1,9 +1,16 @@
 const express = require('express')
 const cors = require('cors')
+
+// Routing
 const healthRoutes = require('./routes/healthRoutes')
 const authRoutes = require('./routes/authRoutes')
+const userRoutes = require('./routes/usersRoutes')
+const productsRoutes = require('./routes/productsRoutes')
+
+// Handler
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler')
 
+// App
 const app = express()
 
 const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
@@ -27,10 +34,21 @@ app.use(cors({
 
 app.use(express.json())
 
+// Health
 app.use('/api/v1', healthRoutes)
+
+// Auth
 app.use('/api/v1/auth', authRoutes)
 
+// User
+app.use('/api/v1/users', userRoutes)
+
+// Product
+app.use('/api/v1/products', productsRoutes)
+
+// Handler
 app.use(notFoundHandler)
 app.use(errorHandler)
+
 
 module.exports = app
