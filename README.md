@@ -4,6 +4,9 @@
 Customizable POS & Purchase Recording System
 for Gymnasyum.
 
+## Catatan
+Dokumen README ini belum selesai karena masih dalam proses penyusunan. Untuk sementara, dokumentasi database dapat dilihat pada folder database/docs.
+
 ## Project Structure
 
 - apps/web: React frontend
