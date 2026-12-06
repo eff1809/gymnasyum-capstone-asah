@@ -2,6 +2,10 @@
 node_modules/
 agent/
 packages/
+Backup-PRD-Alignment-Check/
+
+# file
+/PRD_Backend_&_API_Gymnasyum_Dicka_(A26-CS307).md
 
 # Environment variables
 .env

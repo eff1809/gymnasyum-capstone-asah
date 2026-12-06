@@ -5,7 +5,11 @@ const cors = require('cors')
 const healthRoutes = require('./routes/healthRoutes')
 const authRoutes = require('./routes/authRoutes')
 const userRoutes = require('./routes/usersRoutes')
+const categoriesRoutes = require('./routes/categoriesRoutes')
 const productsRoutes = require('./routes/productsRoutes')
+const paymentMethodsRoutes = require('./routes/paymentMethodsRoutes')
+const purchasesRoutes = require('./routes/purchasesRoutes')
+const stockMovementsRoutes = require('./routes/stockMovementsRoutes')
 
 // Handler
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler')
@@ -43,8 +47,20 @@ app.use('/api/v1/auth', authRoutes)
 // User
 app.use('/api/v1/users', userRoutes)
 
+// Category
+app.use('/api/v1/categories', categoriesRoutes)
+
 // Product
 app.use('/api/v1/products', productsRoutes)
+
+// Payment Method
+app.use('/api/v1/payment-methods', paymentMethodsRoutes)
+
+// Purchase
+app.use('/api/v1/purchases', purchasesRoutes)
+
+// Stock Movement
+app.use('/api/v1/stock-movements', stockMovementsRoutes)
 
 // Handler
 app.use(notFoundHandler)
