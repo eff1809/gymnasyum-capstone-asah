@@ -627,10 +627,83 @@ const updatePurchaseStatus = async (purchaseId, nextStatus, actorUserId) => {
   }
 }
 
+const SUMMARY_PERIOD_UNITS = {
+  day: 'day',
+  week: 'week',
+  month: 'month'
+}
+
+const getPurchaseSummary = async (period = 'day') => {
+  const normalizedPeriod = SUMMARY_PERIOD_UNITS[period]
+
+  if (!normalizedPeriod) {
+    throw createHttpError(
+      400,
+      'VALIDATION_ERROR',
+      'Parameter period harus berupa day, week, atau month'
+    )
+  }
+
+  const result = await pool.query(
+    `WITH grouped AS (
+       SELECT
+         DATE_TRUNC($1::text, purchase_date AT TIME ZONE 'Asia/Jakarta') AS period_bucket,
+         COUNT(*)::INT AS total_transactions,
+         COALESCE(SUM(total_amount), 0) AS total_amount
+       FROM purchases
+       WHERE status = 'COMPLETED'
+       GROUP BY period_bucket
+     )
+     SELECT
+       TO_CHAR(period_bucket, 'YYYY-MM-DD') AS period_start,
+       total_transactions,
+       total_amount
+     FROM grouped
+     ORDER BY period_bucket DESC`,
+    [normalizedPeriod]
+  )
+
+  if (result.rows.length === 0) {
+    return {
+      period: normalizedPeriod,
+      total_transactions: 0,
+      grand_total_amount: 0,
+      message: 'belum ada data',
+      items: []
+    }
+  }
+
+  let totalTransactions = 0
+  let grandTotalInCents = 0
+
+  const items = result.rows.map((row) => {
+    const count = Number(row.total_transactions)
+    const amountInCents = Math.round(Number(row.total_amount) * 100)
+
+    totalTransactions += count
+    grandTotalInCents += amountInCents
+
+    return {
+      period_start: row.period_start,
+      total_transactions: count,
+      total_amount: Number((amountInCents / 100).toFixed(2))
+    }
+  })
+
+  return {
+    period: normalizedPeriod,
+    total_transactions: totalTransactions,
+    grand_total_amount: Number((grandTotalInCents / 100).toFixed(2)),
+    message: 'Ringkasan pembelian berhasil diambil',
+    items
+  }
+}
+
 module.exports = {
   getAllPurchases,
   getPurchaseById,
   createPurchase,
   updatePurchase,
-  updatePurchaseStatus
+  updatePurchaseStatus,
+  getPurchaseSummary
 }

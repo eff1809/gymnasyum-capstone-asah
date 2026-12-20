@@ -1,82 +1,66 @@
-const purchaseService = require('../services/purchaseService')
+const express = require('express')
+const router = express.Router()
 
-const getPurchases = async (req, res, next) => {
-  try {
-    const purchases = await purchaseService.getAllPurchases(req.query)
-
-    return res.status(200).json({
-      success: true,
-      data: purchases
-    })
-  } catch (error) {
-    return next(error)
-  }
-}
-
-const getPurchaseById = async (req, res, next) => {
-  try {
-    const { purchaseId } = req.params
-    const purchase = await purchaseService.getPurchaseById(purchaseId)
-
-    return res.status(200).json({
-      success: true,
-      data: purchase
-    })
-  } catch (error) {
-    return next(error)
-  }
-}
-
-const createPurchase = async (req, res, next) => {
-  try {
-    const purchase = await purchaseService.createPurchase(req.body || {}, req.user.id)
-
-    return res.status(201).json({
-      success: true,
-      data: purchase
-    })
-  } catch (error) {
-    return next(error)
-  }
-}
-
-const updatePurchase = async (req, res, next) => {
-  try {
-    const { purchaseId } = req.params
-    const purchase = await purchaseService.updatePurchase(purchaseId, req.body || {})
-
-    return res.status(200).json({
-      success: true,
-      data: purchase
-    })
-  } catch (error) {
-    return next(error)
-  }
-}
-
-const updatePurchaseStatus = async (req, res, next) => {
-  try {
-    const { purchaseId } = req.params
-    const { status } = req.body
-    const purchase = await purchaseService.updatePurchaseStatus(
-      purchaseId,
-      status,
-      req.user.id
-    )
-
-    return res.status(200).json({
-      success: true,
-      data: purchase
-    })
-  } catch (error) {
-    return next(error)
-  }
-}
-
-module.exports = {
+const {
   getPurchases,
   getPurchaseById,
   createPurchase,
   updatePurchase,
   updatePurchaseStatus
-}
+} = require('../controllers/purchasesController')
+
+const {
+  authenticateToken,
+  authorizeRoles
+} = require('../middlewares/authMiddleware')
+
+// Sesuaikan nama file & schema validator purchase Anda
+const {
+  validate,
+  purchaseIdSchema,
+  listPurchasesQuerySchema,
+  createPurchaseSchema,
+  updatePurchaseSchema,
+  updatePurchaseStatusSchema
+} = require('../validators/purchaseValidator')
+
+router.use(authenticateToken)
+
+router.get(
+  '/',
+  authorizeRoles('ADMIN', 'STAFF'),
+  validate(listPurchasesQuerySchema, 'query'),
+  getPurchases
+)
+
+router.get(
+  '/:purchaseId',
+  authorizeRoles('ADMIN', 'STAFF'),
+  validate(purchaseIdSchema, 'params'),
+  getPurchaseById
+)
+
+router.post(
+  '/',
+  authorizeRoles('ADMIN', 'STAFF'),
+  validate(createPurchaseSchema, 'body'),
+  createPurchase
+)
+
+router.put(
+  '/:purchaseId',
+  authorizeRoles('ADMIN'),
+  validate(purchaseIdSchema, 'params'),
+  validate(updatePurchaseSchema, 'body'),
+  updatePurchase
+)
+
+router.patch(
+  '/:purchaseId/status',
+  authorizeRoles('ADMIN'),
+  validate(purchaseIdSchema, 'params'),
+  validate(updatePurchaseStatusSchema, 'body'),
+  updatePurchaseStatus
+)
+
+module.exports = router

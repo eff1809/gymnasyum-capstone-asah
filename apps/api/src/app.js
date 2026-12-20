@@ -10,6 +10,7 @@ const productsRoutes = require('./routes/productsRoutes')
 const paymentMethodsRoutes = require('./routes/paymentMethodsRoutes')
 const purchasesRoutes = require('./routes/purchasesRoutes')
 const stockMovementsRoutes = require('./routes/stockMovementsRoutes')
+const reportsRoutes = require('./routes/reportsRoutes')
 
 // Handler
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler')
@@ -61,6 +62,9 @@ app.use('/api/v1/purchases', purchasesRoutes)
 
 // Stock Movement
 app.use('/api/v1/stock-movements', stockMovementsRoutes)
+
+// Report
+app.use('/api/v1/reports', reportsRoutes)
 
 // Handler
 app.use(notFoundHandler)
