@@ -1,8 +1,0 @@
-- Ikuti struktur folder dan pola penulisan kode yang sudah ada.
-- Gunakan purchaseService dan struktur database yang sudah tersedia.
-- Jangan mengubah migration atau struktur tabel.
-- Jangan mengubah endpoint yang sudah selesai.
-- Jangan mengubah mekanisme autentikasi dan otorisasi.
-- Jangan menambahkan dependensi baru jika tidak diperlukan.
-- Jangan melakukan refactoring di luar kebutuhan FR-18.
-- Jika menemukan ketidaksesuaian antara PRD dan implementasi, jelaskan terlebih dahulu sebelum mengambil keputusan.
