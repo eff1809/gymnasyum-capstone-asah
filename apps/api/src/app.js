@@ -10,6 +10,7 @@ const productsRoutes = require('./routes/productsRoutes')
 const paymentMethodsRoutes = require('./routes/paymentMethodsRoutes')
 const purchasesRoutes = require('./routes/purchasesRoutes')
 const stockMovementsRoutes = require('./routes/stockMovementsRoutes')
+const stocksRoutes = require('./routes/stocksRoutes')
 const reportsRoutes = require('./routes/reportsRoutes')
 
 // Handler
@@ -62,6 +63,9 @@ app.use('/api/v1/purchases', purchasesRoutes)
 
 // Stock Movement
 app.use('/api/v1/stock-movements', stockMovementsRoutes)
+
+// Stock
+app.use('/api/v1/stocks', stocksRoutes)
 
 // Report
 app.use('/api/v1/reports', reportsRoutes)
