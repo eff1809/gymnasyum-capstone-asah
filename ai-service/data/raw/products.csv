@@ -1,0 +1,31 @@
+product_id,product_name,category,unit,unit_price,minimum_stock,initial_stock,scenario
+1,Air Mineral 600ml,Minuman,pcs,7500,21,88,stabil
+2,Isotonik 500ml,Minuman,pcs,7300,15,64,stabil
+3,Teh Botol,Minuman,pcs,5900,14,42,lonjakan
+4,Kopi Kaleng,Minuman,pcs,8000,17,56,lonjakan
+5,Air Kelapa,Minuman,pcs,8200,11,29,jarang
+6,Jus Kemasan,Minuman,pcs,8500,17,52,lonjakan
+7,Protein Shake,Suplemen,pcs,10600,13,40,tinggi
+8,Whey Sachet,Suplemen,pcs,24800,13,32,jarang
+9,BCAA Sachet,Suplemen,pcs,36000,25,109,stabil
+10,Kreatin Sachet,Suplemen,pcs,30200,21,61,jarang
+11,Pre-workout Sachet,Suplemen,pcs,23300,15,25,dekat_min
+12,Vitamin C,Suplemen,pcs,27900,23,63,jarang
+13,Handuk Gym,Perlengkapan,pcs,53700,13,41,tinggi
+14,Sarung Tangan,Perlengkapan,pcs,104500,19,56,jarang
+15,Strap Angkat,Perlengkapan,pcs,53300,18,57,lonjakan
+16,Matras Yoga,Perlengkapan,pcs,34200,19,52,jarang
+17,Botol Shaker,Perlengkapan,pcs,79100,10,45,stabil
+18,Resistance Band,Perlengkapan,pcs,90800,9,26,jarang
+19,Hand Sanitizer,Kebersihan,pcs,23900,16,49,tinggi
+20,Tisu Basah,Kebersihan,pcs,9300,13,46,lonjakan
+21,Sabun Cair,Kebersihan,pcs,24300,20,30,dekat_min
+22,Disinfektan,Kebersihan,pcs,13900,10,33,tinggi
+23,Tisu Gulung,Kebersihan,pcs,13300,22,91,stabil
+24,Pengharum Ruangan,Kebersihan,pcs,12600,10,16,dekat_min
+25,Protein Bar,Makanan,pcs,18900,17,58,lonjakan
+26,Oat Bar,Makanan,pcs,12400,20,84,stabil
+27,Kacang Panggang,Makanan,pcs,14800,21,88,stabil
+28,Pisang Kemasan,Makanan,pcs,16500,9,36,stabil
+29,Granola Cup,Makanan,pcs,7900,20,30,dekat_min
+30,Roti Gandum,Makanan,pcs,11200,17,59,tinggi

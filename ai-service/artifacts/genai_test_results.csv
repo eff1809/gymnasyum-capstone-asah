@@ -1,0 +1,13 @@
+case,period,source,total_purchases_sumber,total_purchases_cocok_data,validasi_lolos,catatan_validasi,contoh_ringkasan
+1,2026-09-04 s/d 2026-09-17,ai,17,True,True,,Total pembelian pada periode 2026-09-04 s/d 2026-09-17 adalah 17 dengan total nilai pembelian 18754400.0 dari jumlah produk 8.
+2,2026-09-11 s/d 2026-09-24,ai,19,True,True,,Total pembelian periode 2026-09-11 s/d 2026-09-24 adalah 19 dengan total nilai pembelian 20182000.0 dari 8 jumlah produk.
+3,2026-09-18 s/d 2026-10-01,ai,17,True,True,,Total pembelian pada periode 2026-09-18 s/d 2026-10-01 adalah 17 dengan total nilai pembelian 24303100.0 untuk 8 jumlah produk.
+4,2026-09-25 s/d 2026-10-08,ai,12,True,True,,Total pembelian periode 2026-09-25 s/d 2026-10-08 adalah 12 dengan total nilai 13811100.0 untuk 8 jumlah_produk.
+5,2026-10-02 s/d 2026-10-15,ai,13,True,True,,Total pembelian pada periode 2026-10-02 s/d 2026-10-15 adalah 13 dengan nilai total pembelian 12185300.0 dari 8 jumlah produk.
+6,2026-10-09 s/d 2026-10-22,ai,15,True,True,,Total pembelian 15 dengan nilai 18057900.0 pada periode 2026-10-09 s/d 2026-10-22 untuk 8 jumlah_produk.
+7,2026-10-16 s/d 2026-10-29,ai,15,True,True,,Total pembelian pada periode 2026-10-16 s/d 2026-10-29 adalah 15 dengan nilai total pembelian 17086500.0.
+8,2026-10-23 s/d 2026-11-05,ai,14,True,True,,Total pembelian periode 2026-10-23 s/d 2026-11-05 adalah 14 dengan total nilai pembelian 11360700.0 dari 8 jumlah produk.
+9,2026-10-30 s/d 2026-11-12,ai,17,True,True,,Total pembelian pada periode 2026-10-30 s/d 2026-11-12 adalah 17 dengan total nilai 23324500.0.
+10,2026-11-06 s/d 2026-11-19,ai,20,True,True,,Total pembelian 20 dengan nilai total 26875900.0 untuk periode 2026-11-06 s/d 2026-11-19.
+simulasi_key_tidak_valid,2026-09-04 s/d 2026-09-17,fallback,17,True,False,Layanan AI gagal (RuntimeError).,Periode 2026-09-04 s/d 2026-09-17: 17 pembelian dengan total Rp18.754.400.
+simulasi_tanpa_key,2026-09-04 s/d 2026-09-17,fallback,17,True,False,API key tidak tersedia.,Periode 2026-09-04 s/d 2026-09-17: 17 pembelian dengan total Rp18.754.400.

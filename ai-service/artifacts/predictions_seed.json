@@ -1,0 +1,216 @@
+{
+  "note": "Prediksi model pada data SINTETIS (batch)",
+  "model_version": "1.0.0",
+  "items": [
+    {
+      "product_id": 30,
+      "name": "Roti Gandum",
+      "current_stock": 108,
+      "prediction": "Safe",
+      "confidence": 0.753
+    },
+    {
+      "product_id": 1,
+      "name": "Air Mineral 600ml",
+      "current_stock": 24,
+      "prediction": "Need Attention",
+      "confidence": 0.898
+    },
+    {
+      "product_id": 22,
+      "name": "Disinfektan",
+      "current_stock": 38,
+      "prediction": "Restock Priority",
+      "confidence": 0.592
+    },
+    {
+      "product_id": 23,
+      "name": "Tisu Gulung",
+      "current_stock": 36,
+      "prediction": "Need Attention",
+      "confidence": 0.939
+    },
+    {
+      "product_id": 21,
+      "name": "Sabun Cair",
+      "current_stock": 43,
+      "prediction": "Need Attention",
+      "confidence": 0.664
+    },
+    {
+      "product_id": 20,
+      "name": "Tisu Basah",
+      "current_stock": 57,
+      "prediction": "Safe",
+      "confidence": 0.631
+    },
+    {
+      "product_id": 13,
+      "name": "Handuk Gym",
+      "current_stock": 78,
+      "prediction": "Need Attention",
+      "confidence": 0.94
+    },
+    {
+      "product_id": 14,
+      "name": "Sarung Tangan",
+      "current_stock": 23,
+      "prediction": "Need Attention",
+      "confidence": 0.693
+    },
+    {
+      "product_id": 16,
+      "name": "Matras Yoga",
+      "current_stock": 18,
+      "prediction": "Need Attention",
+      "confidence": 0.862
+    },
+    {
+      "product_id": 15,
+      "name": "Strap Angkat",
+      "current_stock": 55,
+      "prediction": "Need Attention",
+      "confidence": 0.574
+    },
+    {
+      "product_id": 19,
+      "name": "Hand Sanitizer",
+      "current_stock": 61,
+      "prediction": "Need Attention",
+      "confidence": 0.934
+    },
+    {
+      "product_id": 26,
+      "name": "Oat Bar",
+      "current_stock": 43,
+      "prediction": "Need Attention",
+      "confidence": 0.836
+    },
+    {
+      "product_id": 18,
+      "name": "Resistance Band",
+      "current_stock": 13,
+      "prediction": "Need Attention",
+      "confidence": 0.701
+    },
+    {
+      "product_id": 17,
+      "name": "Botol Shaker",
+      "current_stock": 35,
+      "prediction": "Safe",
+      "confidence": 0.782
+    },
+    {
+      "product_id": 24,
+      "name": "Pengharum Ruangan",
+      "current_stock": 23,
+      "prediction": "Need Attention",
+      "confidence": 0.911
+    },
+    {
+      "product_id": 25,
+      "name": "Protein Bar",
+      "current_stock": 11,
+      "prediction": "Restock Priority",
+      "confidence": 0.867
+    },
+    {
+      "product_id": 28,
+      "name": "Pisang Kemasan",
+      "current_stock": 28,
+      "prediction": "Safe",
+      "confidence": 0.779
+    },
+    {
+      "product_id": 9,
+      "name": "BCAA Sachet",
+      "current_stock": 22,
+      "prediction": "Need Attention",
+      "confidence": 0.87
+    },
+    {
+      "product_id": 12,
+      "name": "Vitamin C",
+      "current_stock": 45,
+      "prediction": "Safe",
+      "confidence": 0.985
+    },
+    {
+      "product_id": 27,
+      "name": "Kacang Panggang",
+      "current_stock": 39,
+      "prediction": "Need Attention",
+      "confidence": 0.83
+    },
+    {
+      "product_id": 11,
+      "name": "Pre-workout Sachet",
+      "current_stock": 16,
+      "prediction": "Need Attention",
+      "confidence": 0.723
+    },
+    {
+      "product_id": 10,
+      "name": "Kreatin Sachet",
+      "current_stock": 16,
+      "prediction": "Need Attention",
+      "confidence": 0.87
+    },
+    {
+      "product_id": 7,
+      "name": "Protein Shake",
+      "current_stock": 18,
+      "prediction": "Restock Priority",
+      "confidence": 0.972
+    },
+    {
+      "product_id": 8,
+      "name": "Whey Sachet",
+      "current_stock": 29,
+      "prediction": "Safe",
+      "confidence": 0.977
+    },
+    {
+      "product_id": 6,
+      "name": "Jus Kemasan",
+      "current_stock": 60,
+      "prediction": "Safe",
+      "confidence": 0.885
+    },
+    {
+      "product_id": 5,
+      "name": "Air Kelapa",
+      "current_stock": 0,
+      "prediction": "Restock Priority",
+      "confidence": 1.0
+    },
+    {
+      "product_id": 3,
+      "name": "Teh Botol",
+      "current_stock": 50,
+      "prediction": "Need Attention",
+      "confidence": 0.805
+    },
+    {
+      "product_id": 4,
+      "name": "Kopi Kaleng",
+      "current_stock": 38,
+      "prediction": "Need Attention",
+      "confidence": 0.882
+    },
+    {
+      "product_id": 29,
+      "name": "Granola Cup",
+      "current_stock": 35,
+      "prediction": "Need Attention",
+      "confidence": 0.908
+    },
+    {
+      "product_id": 2,
+      "name": "Isotonik 500ml",
+      "current_stock": 25,
+      "prediction": "Need Attention",
+      "confidence": 0.949
+    }
+  ]
+}

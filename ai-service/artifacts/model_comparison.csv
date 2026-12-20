@@ -1,0 +1,4 @@
+,accuracy,macro_f1,recall_restock
+Baseline (kelas mayoritas),0.513,0.226,0.0
+Decision Tree (depth=5),0.799,0.806,0.875
+Random Forest (200 pohon),0.838,0.851,0.9
