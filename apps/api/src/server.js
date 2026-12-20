@@ -1,3 +1,4 @@
+require('dotenv').config()
 const fs = require('node:fs')
 const path = require('node:path')
 
@@ -16,6 +17,13 @@ const server = app.listen(PORT, () => {
   console.log(`Gymnasyum POS API berjalan pada port ${PORT}`)
 })
 
+server.on('error', (err) => {
+  console.error('Server error:', err.message)
+})
+
+// Penahan sementara agar event loop Windows tidak langsung keluar
+const keepAlive = setInterval(() => {}, 1 << 30)
+
 let isShuttingDown = false
 
 const shutdown = async (signal) => {
@@ -23,6 +31,7 @@ const shutdown = async (signal) => {
     return
   }
   isShuttingDown = true
+  clearInterval(keepAlive)
   console.log(`Menerima sinyal ${signal}, menutup server secara graceful...`)
 
   const forceExitTimer = setTimeout(() => {

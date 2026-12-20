@@ -7,6 +7,7 @@ import PaymentMethods from './pages/PaymentMethods.jsx'
 import Purchase from './pages/Purchase.jsx'
 import Stock from './pages/Stock.jsx'
 import History from './pages/History.jsx'
+import Summary from './pages/Summary.jsx'
 import { useAuth } from './context/AuthContext.jsx'
 
 function Forbidden() {
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/purchases" element={<Purchase />} />
         <Route path="/stock" element={<Stock />} />
         <Route path="/history" element={<History />} />
+        <Route path="/summary" element={<Summary />} />
         <Route path="/forbidden" element={<Forbidden />} />
         <Route path="/items" element={<ProtectedRoute roles={['admin']}><Items /></ProtectedRoute>} />
         <Route path="/payment-methods" element={<ProtectedRoute roles={['admin']}><PaymentMethods /></ProtectedRoute>} />

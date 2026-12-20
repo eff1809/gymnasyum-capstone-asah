@@ -62,7 +62,7 @@ const getAllPaymentMethods = async (filters = {}) => {
   const result = await pool.query(
     `SELECT ${PAYMENT_METHOD_SELECT_FIELDS}
      FROM payment_methods pm
-     LEFT JOIN transactions t ON t.payment_method_id = pm.id
+     LEFT JOIN purchases t ON t.payment_method_id = pm.id
      ${whereClause}
      GROUP BY pm.id
      ORDER BY pm.name ASC`,
@@ -76,7 +76,7 @@ const getPaymentMethodById = async (paymentMethodId) => {
   const result = await pool.query(
     `SELECT ${PAYMENT_METHOD_SELECT_FIELDS}
      FROM payment_methods pm
-     LEFT JOIN transactions t ON t.payment_method_id = pm.id
+     LEFT JOIN purchases t ON t.payment_method_id = pm.id
      WHERE pm.id = $1
      GROUP BY pm.id
      LIMIT 1`,
@@ -232,7 +232,7 @@ const updatePaymentMethod = async (paymentMethodId, payload) => {
 
     const countResult = await client.query(
       `SELECT COUNT(*)::INT AS total_transactions
-       FROM transactions
+       FROM purchases
        WHERE payment_method_id = $1`,
       [paymentMethodId]
     )
@@ -298,7 +298,7 @@ const deletePaymentMethod = async (paymentMethodId) => {
 
     const relationResult = await client.query(
       `SELECT COUNT(*)::INT AS total_transactions
-       FROM transactions
+       FROM purchases
        WHERE payment_method_id = $1`,
       [paymentMethodId]
     )

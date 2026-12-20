@@ -1,3 +1,4 @@
+require('dotenv').config();
 const { Pool } = require('pg')
 
 if (!process.env.DATABASE_URL) {
@@ -9,7 +10,7 @@ const isLocalDb = /@(localhost|127\.0\.0\.1)(:|\/)/i.test(process.env.DATABASE_U
 
 const poolConfig = {
   connectionString: process.env.DATABASE_URL,
-  connectionTimeoutMillis: 5000,
+  connectionTimeoutMillis: 20000,
   idleTimeoutMillis: 30000
 }
 

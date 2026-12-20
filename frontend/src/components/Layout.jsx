@@ -1,11 +1,12 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Boxes, CreditCard, Dumbbell, History, LogOut, Package, ShoppingCart } from 'lucide-react'
+import { BarChart3, Boxes, CreditCard, Dumbbell, History, LogOut, Package, ShoppingCart } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const menus = [
   { to: '/purchases', label: 'Pembelian', icon: ShoppingCart },
   { to: '/stock', label: 'Stok', icon: Boxes },
   { to: '/history', label: 'Riwayat', icon: History },
+  { to: '/summary', label: 'Ringkasan', icon: BarChart3, admin: true },
   { to: '/items', label: 'Barang', icon: Package, admin: true },
   { to: '/payment-methods', label: 'Pembayaran', icon: CreditCard, admin: true },
 ]
@@ -40,7 +41,7 @@ export default function Layout() {
               <span className="block text-xs text-slate-500 capitalize">{user.role}</span>
             </span>
             <button
-              onClick={() => { logout(); navigate('/login') }}
+              onClick={() => { logout(); navigate('/login', { replace: true }) }}
               className="rounded-lg border border-slate-300 p-2 hover:bg-slate-100"
               aria-label="Keluar"
             >

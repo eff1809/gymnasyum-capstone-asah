@@ -99,19 +99,19 @@ const createProduct = async (
     transactionStarted = true
 
     const categoryResult = await client.query(
-      `SELECT id, name
+      `SELECT id, name, is_active
        FROM categories
        WHERE id = $1
        LIMIT 1`,
       [category_id]
     )
 
-    if (!categoryResult.rows[0].is_active) {
-      throw createHttpError(400, 'CATEGORY_INACTIVE', 'Kategori sudah tidak aktif dan tidak dapat digunakan')
-    }
-
     if (categoryResult.rows.length === 0) {
       throw createHttpError(404, 'CATEGORY_NOT_FOUND', 'Kategori tidak ditemukan')
+    }
+
+    if (!categoryResult.rows[0].is_active) {
+      throw createHttpError(400, 'CATEGORY_INACTIVE', 'Kategori sudah tidak aktif dan tidak dapat digunakan')
     }
 
     const existingProduct = await client.query(
@@ -204,19 +204,19 @@ const updateProduct = async (productId, payload) => {
 
     if (payload.category_id) {
       const categoryResult = await client.query(
-        `SELECT id
+        `SELECT id, is_active
          FROM categories
          WHERE id = $1
          LIMIT 1`,
         [payload.category_id]
       )
-      
-      if (!categoryResult.rows[0].is_active) {
-        throw createHttpError(400, 'CATEGORY_INACTIVE', 'Kategori sudah tidak aktif dan tidak dapat digunakan')
-      }
 
       if (categoryResult.rows.length === 0) {
         throw createHttpError(404, 'CATEGORY_NOT_FOUND', 'Kategori tidak ditemukan')
+      }
+
+      if (!categoryResult.rows[0].is_active) {
+        throw createHttpError(400, 'CATEGORY_INACTIVE', 'Kategori sudah tidak aktif dan tidak dapat digunakan')
       }
     }
 

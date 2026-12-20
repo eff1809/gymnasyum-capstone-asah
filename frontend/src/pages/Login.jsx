@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Dumbbell, ShieldCheck, User } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { errMsg, USE_MOCK } from '../services/api'
@@ -6,6 +7,7 @@ import { Alert, Button, Field, inputCls } from '../components/ui'
 
 export default function Login() {
   const { login } = useAuth()
+  const navigate = useNavigate()
   const [form, setForm] = useState({ username: '', password: '' })
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
@@ -13,7 +15,7 @@ export default function Login() {
 
   const submit = async (username, password) => {
     const errs = {}
-    if (!username.trim()) errs.username = 'Username/email wajib diisi.'
+    if (!username.trim()) errs.username = 'Email wajib diisi.'
     if (!password) errs.password = 'Password wajib diisi.'
     setErrors(errs)
     setServerError('')
@@ -21,6 +23,7 @@ export default function Login() {
     setLoading(true)
     try {
       await login(username.trim(), password)
+      navigate('/purchases', { replace: true })
     } catch (e) {
       setServerError(errMsg(e))
       setLoading(false)
@@ -38,7 +41,7 @@ export default function Login() {
 
         <form onSubmit={(e) => { e.preventDefault(); submit(form.username, form.password) }} className="space-y-4" noValidate>
           {serverError && <Alert>{serverError}</Alert>}
-          <Field label="Username / Email" error={errors.username}>
+          <Field label={USE_MOCK ? "Username / Email" : "Email"} error={errors.username}>
             <input className={inputCls} value={form.username} autoComplete="username"
               onChange={(e) => setForm({ ...form, username: e.target.value })} />
           </Field>

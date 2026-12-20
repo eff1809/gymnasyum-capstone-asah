@@ -19,6 +19,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(() => {
+    authApi.logout?.()
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setUser(null)
