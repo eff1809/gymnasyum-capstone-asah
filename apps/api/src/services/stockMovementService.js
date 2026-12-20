@@ -246,8 +246,29 @@ const createStockMovement = async (
   }
 }
 
+const getCurrentStocks = async () => {
+  const result = await pool.query(
+    `SELECT
+       p.id,
+       p.category_id,
+       c.name AS category_name,
+       p.name,
+       p.unit,
+       p.stock,
+       p.minimum_stock,
+       p.is_active,
+       p.updated_at
+     FROM products p
+     INNER JOIN categories c ON c.id = p.category_id
+     ORDER BY p.name ASC`
+  )
+
+  return result.rows
+}
+
 module.exports = {
   getAllStockMovements,
   getStockMovementById,
-  createStockMovement
+  createStockMovement,
+  getCurrentStocks
 }
