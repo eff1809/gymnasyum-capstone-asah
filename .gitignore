@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+agent/
+packages/
+Backup-PRD-Alignment-Check/
+
+# file
+/PRD_Backend_&_API_Gymnasyum_Dicka_(A26-CS307).md
+/Asah_2026_Project_Plan_A26_CS307.md
+/aturan_md18.md
+
+# Environment variables
+.env
+.env.*
+!.env.example
+.env
+.env.local
+.env.*.local
+
+
+
+# Build
+dist/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Testing
+coverage/
+
+# Secrets
+*.pem
+*.key
