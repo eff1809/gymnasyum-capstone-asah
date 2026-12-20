@@ -7,6 +7,7 @@ Backup-PRD-Alignment-Check/
 # file
 /PRD_Backend_&_API_Gymnasyum_Dicka_(A26-CS307).md
 /Asah_2026_Project_Plan_A26_CS307.md
+/aturan_md18.md
 
 # Environment variables
 .env
@@ -15,6 +16,8 @@ Backup-PRD-Alignment-Check/
 .env
 .env.local
 .env.*.local
+
+
 
 # Build
 dist/
