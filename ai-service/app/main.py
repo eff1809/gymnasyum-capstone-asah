@@ -12,6 +12,24 @@ bundle = joblib.load("artifacts/model.joblib")          # dimuat sekali saat sta
 app = FastAPI(title="Gymnasyum AI Service", version=bundle["version"],
               description="Klasifikasi kondisi stok + ringkasan Generative AI. Data SINTETIS; hanya pendukung monitoring, tanpa restock otomatis.")
 
+import os
+from dotenv import load_dotenv
+from fastapi.middleware.cors import CORSMiddleware
+
+load_dotenv()  # otomatis membaca ai-service/.env saat dijalankan lokal
+
+ALLOWED_ORIGINS = [
+    o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 @app.exception_handler(RequestValidationError)
 async def on_invalid(_: Request, exc: RequestValidationError):
     det = [{"field": ".".join(str(x) for x in e["loc"][1:]), "message": e["msg"]} for e in exc.errors()]
