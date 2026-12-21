@@ -1,13 +1,59 @@
 import { useCallback, useEffect, useState } from 'react'
-import { MinusCircle, RefreshCw } from 'lucide-react'
+import { Info, MinusCircle, RefreshCw, Sparkles } from 'lucide-react'
 import { errMsg, itemsApi, movementsApi } from '../services/api'
 import { Alert, Badge, Button, Empty, Field, Modal, PageHeader, Spinner, inputCls } from '../components/ui'
 
-// Indikator lokal berbasis stok minimum (bukan hasil model ML).
-function indicator(i) {
-  if (i.stock <= i.minStock) return { color: 'red', label: 'Perlu restock' }
-  if (i.stock <= i.minStock * 1.5) return { color: 'amber', label: 'Mendekati minimum' }
-  return { color: 'green', label: 'Aman' }
+// Status hasil model ML (ai-service). Label dibiarkan sesuai keluaran model, arti ditampilkan sebagai tooltip.
+const AI_STATUS = {
+  Safe: { color: 'green', label: 'Safe', hint: 'Aman' },
+  'Need Attention': { color: 'amber', label: 'Need Attention', hint: 'Perlu diperhatikan' },
+  'Restock Priority': { color: 'red', label: 'Restock Priority', hint: 'Prioritas restock' },
+}
+
+// Indikator lokal berbasis stok minimum (dipakai jika backend belum mengirim ai_status).
+function localIndicator(i) {
+  if (i.stock <= i.minStock) return { color: 'red', label: 'Perlu restock', hint: 'Stok di bawah / sama dengan minimum' }
+  if (i.stock <= i.minStock * 1.5) return { color: 'amber', label: 'Mendekati minimum', hint: 'Stok mendekati batas minimum' }
+  return { color: 'green', label: 'Aman', hint: 'Stok di atas batas minimum' }
+}
+
+// Status yang ditampilkan: utamakan prediksi AI, jatuh ke indikator lokal jika tidak ada.
+function stockStatus(i) {
+  const ai = i.aiStatus ? AI_STATUS[i.aiStatus] : null
+  if (ai) return { ...ai, source: 'ai', urgent: i.aiStatus === 'Restock Priority' }
+  const local = localIndicator(i)
+  return { ...local, source: 'local', urgent: local.color === 'red' }
+}
+
+const percent = (c) => `${Math.round(c * 100)}%`
+
+function StatusCell({ item }) {
+  const st = stockStatus(item)
+  return (
+    <div className="flex items-center gap-1.5 whitespace-nowrap" title={st.hint}>
+      <Badge color={st.color}>{st.label}</Badge>
+      {st.source === 'ai' ? (
+        <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#1450C8]">
+          <Sparkles size={10} /> AI
+        </span>
+      ) : (
+        <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Lokal</span>
+      )}
+    </div>
+  )
+}
+
+function ConfidenceCell({ value }) {
+  if (value === null || value === undefined) return <span className="text-slate-400">-</span>
+  const pct = Math.round(value * 100)
+  return (
+    <div className="flex items-center justify-end gap-2" title={`Keyakinan model ${percent(value)}`}>
+      <div className="hidden sm:block h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
+        <div className="h-full rounded-full bg-[#1450C8]" style={{ width: `${pct}%` }} />
+      </div>
+      <span className="font-semibold tabular-nums">{percent(value)}</span>
+    </div>
+  )
 }
 
 const blankOut = { itemId: '', quantity: '1', notes: '' }
@@ -61,13 +107,14 @@ export default function Stock() {
     setSaving(false)
   }
 
-  const needRestock = items.filter((i) => i.stock <= i.minStock).length
+  const needRestock = items.filter((i) => stockStatus(i).urgent).length
+  const aiCount = items.filter((i) => i.aiStatus && AI_STATUS[i.aiStatus]).length
 
   return (
     <div>
       <PageHeader
         title="Stok Terkini"
-        subtitle="Jumlah stok saat ini dan indikator batas minimum."
+        subtitle="Jumlah stok saat ini beserta prediksi kondisi stok dari model AI."
         action={
           <div className="flex gap-2">
             <Button variant="ghost" onClick={() => { setLoading(true); load() }}><RefreshCw size={16} /> Muat ulang</Button>
@@ -82,41 +129,70 @@ export default function Stock() {
       {error && <div className="mb-4"><Alert>{error}</Alert></div>}
 
       {!loading && items.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 mb-4 sm:max-w-md">
-          <div className="rounded-xl border border-slate-200 bg-white p-3">
-            <p className="text-xs text-slate-500">Jumlah barang</p>
-            <p className="text-xl font-bold">{items.length}</p>
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4 sm:max-w-2xl">
+            <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <p className="text-xs text-slate-500">Jumlah barang</p>
+              <p className="text-xl font-bold">{items.length}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <p className="text-xs text-slate-500">Perlu restock</p>
+              <p className={`text-xl font-bold ${needRestock ? 'text-red-600' : ''}`}>{needRestock}</p>
+            </div>
+            <div className="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-white p-3">
+              <p className="flex items-center gap-1 text-xs text-slate-500"><Sparkles size={12} className="text-[#1450C8]" /> Diprediksi AI</p>
+              <p className="text-xl font-bold">
+                {aiCount}<span className="text-sm font-medium text-slate-400"> / {items.length} barang</span>
+              </p>
+            </div>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-3">
-            <p className="text-xs text-slate-500">Perlu restock</p>
-            <p className={`text-xl font-bold ${needRestock ? 'text-red-600' : ''}`}>{needRestock}</p>
-          </div>
-        </div>
+
+          {aiCount < items.length && (
+            <div className="mb-4 flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-600">
+              <Info size={16} className="mt-0.5 shrink-0 text-[#1450C8]" />
+              <p>
+                {aiCount === 0 ? 'Prediksi AI belum tersedia dari server.' : `${items.length - aiCount} barang belum memiliki prediksi AI.`}{' '}
+                Barang tersebut memakai indikator <span className="font-semibold">Lokal</span> berbasis stok minimum.
+              </p>
+            </div>
+          )}
+        </>
       )}
 
       <div className="rounded-xl border border-slate-200 bg-white overflow-x-auto">
         {loading ? <Spinner /> : items.length === 0 ? <Empty>Belum ada data barang.</Empty> : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-slate-500">
-              <tr><th className="p-3">Barang</th><th className="p-3">Kategori</th><th className="p-3 text-right">Stok</th><th className="p-3 text-right">Minimum</th><th className="p-3">Indikator</th></tr>
+              <tr>
+                <th className="p-3">Barang</th>
+                <th className="p-3">Kategori</th>
+                <th className="p-3 text-right">Stok</th>
+                <th className="p-3 text-right">Minimum</th>
+                <th className="p-3">Status Stok</th>
+                <th className="p-3 text-right whitespace-nowrap">Keyakinan AI</th>
+              </tr>
             </thead>
             <tbody>
-              {items.map((i) => {
-                const ind = indicator(i)
-                return (
-                  <tr key={i.id} className="border-t border-slate-100">
-                    <td className="p-3 font-medium">{i.name}</td>
-                    <td className="p-3">{i.category}</td>
-                    <td className="p-3 text-right font-semibold">{Math.max(0, i.stock)} {i.unit || ''}</td>
-                    <td className="p-3 text-right">{i.minStock}</td>
-                    <td className="p-3"><Badge color={ind.color}>{ind.label}</Badge></td>
-                  </tr>
-                )
-              })}
+              {items.map((i) => (
+                <tr key={i.id} className="border-t border-slate-100">
+                  <td className="p-3 font-medium">{i.name}</td>
+                  <td className="p-3">{i.category}</td>
+                  <td className="p-3 text-right font-semibold whitespace-nowrap">{Math.max(0, i.stock)} {i.unit || ''}</td>
+                  <td className="p-3 text-right">{i.minStock}</td>
+                  <td className="p-3"><StatusCell item={i} /></td>
+                  <td className="p-3 text-right"><ConfidenceCell value={i.aiConfidence ?? null} /></td>
+                </tr>
+              ))}
             </tbody>
           </table>
         )}
       </div>
+
+      {!loading && items.length > 0 && (
+        <p className="mt-2 text-xs text-slate-400">
+          Prediksi AI hanya membantu pemantauan dan tidak melakukan pembelian otomatis. Label "Lokal" = perhitungan sederhana stok terhadap batas minimum.
+        </p>
+      )}
 
       {outOpen && (
         <Modal title="Catat Pemakaian (Stok Keluar)" onClose={() => setOutOpen(false)}>

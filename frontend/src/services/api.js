@@ -1,8 +1,9 @@
 import axios from 'axios'
 import * as mock from './mockDb'
 
-// VITE_USE_MOCK=false -> pakai backend Express (apps/api). true -> localStorage mock.
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
+// Mode mock (localStorage) HANYA aktif jika VITE_USE_MOCK=true secara eksplisit.
+// Default = pakai backend Express (apps/api), supaya build Vercel tidak diam-diam memakai data palsu.
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 export const http = axios.create({
   // Backend default berjalan di port 5000 (apps/api/.env.example)
@@ -42,6 +43,27 @@ const unwrap = (r) => r.data?.data ?? r.data
 const call = (mockFn, httpFn) => (USE_MOCK ? mockFn() : httpFn())
 
 // ---------- Mapper: bentuk backend (snake_case, UUID) -> bentuk yang dipakai halaman ----------
+// ---------- Normalisasi field AI (prediksi kondisi stok dari model ML) ----------
+// Label resmi model (ai-service/app/features.py): Safe | Need Attention | Restock Priority
+export const AI_LABELS = ['Safe', 'Need Attention', 'Restock Priority']
+
+// Terima variasi penulisan ('safe', 'NEED_ATTENTION', 'restock-priority') -> label resmi; selain itu null
+const normAiStatus = (v) => {
+  if (v === null || v === undefined || v === '') return null
+  const key = String(v).toLowerCase().replace(/[_-]+/g, ' ').trim()
+  return AI_LABELS.find((l) => l.toLowerCase() === key) ?? null
+}
+
+// Confidence model berupa 0..1 (FastAPI). Jika backend sudah mengirim 0..100, tetap dipakai. Hasil: 0..1 atau null
+const normAiConfidence = (v) => {
+  if (v === null || v === undefined || v === '') return null
+  const n = Number(v)
+  if (!Number.isFinite(n) || n < 0) return null
+  if (n <= 1) return n
+  if (n <= 100) return n / 100
+  return null
+}
+
 const toUser = (u) => ({ ...u, role: String(u.role || '').toLowerCase() }) // 'ADMIN' -> 'admin'
 const toItem = (p) => ({
   id: p.id,
@@ -53,6 +75,12 @@ const toItem = (p) => ({
   stock: Number(p.stock),
   minStock: Number(p.minimum_stock),
   active: p.is_active,
+  // Field AI diteruskan apa adanya + versi ternormalisasi. Jika backend belum mengirim -> null (UI pakai indikator lokal)
+  ai_status: p.ai_status ?? null,
+  ai_confidence: p.ai_confidence ?? null,
+  aiStatus: normAiStatus(p.ai_status ?? p.ai_prediction),
+  aiConfidence: normAiConfidence(p.ai_confidence),
+  aiModelVersion: p.ai_model_version ?? null,
 })
 const toPayment = (m) => ({ id: m.id, name: m.name, active: m.is_active, description: m.description })
 const toMovement = (m) => ({
@@ -199,4 +227,78 @@ export const reportsApi = {
   // period: 'day' | 'week' | 'month' (ADMIN saja). Respons kosong berisi message 'belum ada data'
   purchaseSummary: (period = 'day') =>
     USE_MOCK ? Promise.resolve({ period, total_transactions: 0, grand_total_amount: 0, message: 'belum ada data', items: [] }) : http.get('/reports/purchase-summary', { params: { period } }).then(unwrap),
+}
+
+// ---------- Ringkasan Generative AI ----------
+const asList = (v) => (Array.isArray(v) ? v : v ? [v] : [])
+
+// Bentuk respons ai-service (/api/v1/generate/summary) yang diteruskan backend:
+// { source: 'ai'|'fallback', summary:{ purchase_summary, inventory_insight, attention_products[], recommendations[], limitations[] },
+//   facts:{...}, model?, validation[] }  -> bisa juga dibungkus { success, data }
+const toAiSummary = (d, period) => {
+  const s = d?.summary || {}
+  const isAi = d?.source === 'ai'
+  const limitations = asList(s.limitations).map(String)
+  // Template FastAPI menaruh alasan fallback sebagai item terakhir 'limitations'
+  const reason = isAi ? '' : d?.fallback_reason || d?.reason || limitations[limitations.length - 1] || ''
+  return {
+    period, // periode yang diminta dari tab (day|week|month)
+    source: isAi ? 'ai' : 'fallback',
+    model: d?.model || null,
+    reason,
+    purchaseSummary: s.purchase_summary || '',
+    inventoryInsight: s.inventory_insight || '',
+    attentionProducts: asList(s.attention_products).map((a) => ({
+      productId: a?.product_id != null ? String(a.product_id) : '',
+      name: a?.name || a?.product_name || '',
+      reason: a?.reason || '',
+    })),
+    recommendations: asList(s.recommendations).map(String),
+    limitations: isAi ? limitations : limitations.filter((l) => l !== reason),
+    facts: d?.facts || null,
+    validation: asList(d?.validation).map(String),
+    generatedAt: new Date().toISOString(),
+  }
+}
+
+// Mode mock: tidak memanggil AI, buat ringkasan template dari data lokal agar alur UI tetap bisa didemokan
+async function mockAiSummary(period) {
+  const items = await mock.listItems()
+  const status = (i) => (i.stock <= i.minStock ? 'Restock Priority' : i.stock <= i.minStock * 1.5 ? 'Need Attention' : 'Safe')
+  const counts = { Safe: 0, 'Need Attention': 0, 'Restock Priority': 0 }
+  items.forEach((i) => { counts[status(i)] += 1 })
+  return {
+    source: 'fallback',
+    facts: { period, jumlah_produk: items.length, jumlah_per_status: counts },
+    summary: {
+      purchase_summary: `Periode ${period}: data pembelian mock tidak dihitung.`,
+      inventory_insight: `Dari ${items.length} produk: Safe ${counts.Safe}, Need Attention ${counts['Need Attention']}, Restock Priority ${counts['Restock Priority']}.`,
+      attention_products: items
+        .filter((i) => status(i) !== 'Safe')
+        .map((i) => ({ product_id: String(i.id), name: i.name, reason: `Status lokal: ${status(i)} (stok ${i.stock}).` })),
+      recommendations: ['Admin disarankan meninjau produk berstatus Need Attention dan Restock Priority. Sistem tidak melakukan pembelian otomatis.'],
+      limitations: ['Ringkasan cadangan berbasis template (bukan hasil AI).', 'Mode mock aktif: layanan AI tidak dipanggil.'],
+    },
+    validation: [],
+  }
+}
+
+export const aiApi = {
+  // period: 'day' | 'week' | 'month' (sama dengan tab di halaman Ringkasan). ADMIN saja.
+  // Backend yang menyusun data stok + pembelian lalu meneruskan ke ai-service; frontend cukup kirim periode.
+  summary: async (period = 'day') => {
+    if (USE_MOCK) return toAiSummary(await mockAiSummary(period), period)
+    try {
+      // Gemini + validasi + retry bisa > 30 detik saat cold start -> timeout khusus 60 detik
+      const r = await http.post('/ai/summary', { period }, { timeout: 60000 })
+      return toAiSummary(unwrap(r), period)
+    } catch (e) {
+      const st = e?.response?.status
+      if (st === 404) throw { message: 'Fitur Ringkasan AI belum tersedia di server (endpoint /ai/summary belum ada). Hubungi tim backend.' }
+      if (st === 403) throw { message: 'Ringkasan AI hanya dapat dibuat oleh Admin.' }
+      if (st === 502 || st === 503 || st === 504) throw { message: 'Layanan AI sedang tidak dapat dihubungi. Coba lagi beberapa saat lagi.' }
+      if (e?.code === 'ECONNABORTED') throw { message: 'Layanan AI terlalu lama merespons. Coba lagi sebentar lagi.' }
+      throw e
+    }
+  },
 }
